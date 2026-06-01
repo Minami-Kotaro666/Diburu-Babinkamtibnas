@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secukupnya — Director's Treatment</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0b08;
+      --bg-warm: #141009;
+      --green-tired: #4a6741;
+      --green-muted: #3a5233;
+      --green-pale: #8aaa82;
+      --brown-earth: #6b4f35;
+      --brown-light: #a07850;
+      --cream: #e8dcc8;
+      --cream-dim: #b8a898;
+      --white-soft: #f0e8d8;
+      --text-main: #d4c8b4;
+      --text-dim: #7a6e60;
+      --text-faint: #4a4438;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-weight: 300;
+      line-height: 1.8;
+      overflow-x: hidden;
+    }
+
+    /* NOISE TEXTURE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0.4;
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 2px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--green-tired); }
+
+    /* FADE IN ANIMATION */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes lineGrow {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* HERO SECTION */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 0 10vw;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 200px;
+      background: linear-gradient(to bottom, transparent, var(--bg));
+    }
+
+    .hero-bg-text {
+      position: absolute;
+      right: -2vw;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(120px, 18vw, 260px);
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(74, 103, 65, 0.08);
+      line-height: 1;
+      user-select: none;
+      pointer-events: none;
+      letter-spacing: -5px;
+    }
+
+    .hero-label {
+      font-family: 'Crimson Pro', serif;
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--green-pale);
+      margin-bottom: 40px;
+      animation: fadeIn 1.5s ease forwards;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(64px, 10vw, 140px);
+      font-weight: 900;
+      line-height: 0.9;
+      color: var(--white-soft);
+      letter-spacing: -3px;
+      margin-bottom: 32px;
+      animation: fadeUp 1.2s ease 0.3s forwards;
+      opacity: 0;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--green-pale);
+    }
+
+    .hero-subtitle {
+      font-family: 'Crimson Pro', serif;
+      font-size: clamp(16px, 2vw, 22px);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--cream-dim);
+      max-width: 540px;
+      line-height: 1.6;
+      margin-bottom: 60px;
+      animation: fadeUp 1.2s ease 0.6s forwards;
+      opacity: 0;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 48px;
+      animation: fadeUp 1.2s ease 0.9s forwards;
+      opacity: 0;
+    }
+
+    .hero-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hero-meta-label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .hero-meta-value {
+      font-size: 14px;
+      color: var(--cream-dim);
+      font-weight: 400;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 48px;
+      left: 10vw;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      animation: fadeIn 2s ease 1.5s forwards;
+      opacity: 0;
+    }
+
+    .scroll-line {
+      width: 40px;
+      height: 1px;
+      background: var(--text-faint);
+      animation: lineGrow 1s ease 2s forwards;
+      transform-origin: left;
+    }
+
+    /* DIVIDER */
+    .divider {
+      width: 60px;
+      height: 1px;
+      background: var(--green-tired);
+      margin: 0 10vw 0;
+      opacity: 0.5;
+    }
+
+    /* SECTIONS */
+    section {
+      padding: 120px 10vw;
+      position: relative;
+    }
+
+    section:nth-child(even) {
+      background: var(--bg-warm);
+    }
+
+    .section-number {
+      font-size: 10px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--green-tired);
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 4vw, 52px);
+      font-weight: 700;
+      color: var(--white-soft);
+      line-height: 1.1;
+      margin-bottom: 48px;
+      letter-spacing: -1px;
+    }
+
+    .section-title em {
+      font-style: italic;
+      color: var(--green-pale);
+    }
+
+    /* FONDASI — IDE & PREMIS */
+    .fondasi-block {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .fondasi-item {
+      border-top: 1px solid rgba(74, 103, 65, 0.2);
+      padding-top: 32px;
+    }
+
+    .fondasi-label {
+      font-size: 10px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--green-tired);
+      margin-bottom: 24px;
+      display: block;
+    }
+
+    .fondasi-text {
+      font-size: clamp(17px, 1.8vw, 21px);
+      line-height: 1.8;
+      color: var(--text-main);
+      font-weight: 300;
+    }
+
+    .fondasi-text-lead {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(19px, 2.1vw, 26px);
+      line-height: 1.6;
+      color: var(--cream);
+    }
+
+    /* SINOPSIS */
+    .sinopsis-text {
+      max-width: 680px;
+    }
+
+    .sinopsis-text p {
+      font-size: clamp(17px, 1.8vw, 21px);
+      line-height: 1.9;
+      color: var(--text-main);
+      margin-bottom: 28px;
+      font-weight: 300;
+    }
+
+    .sinopsis-text p.lead {
+      font-size: clamp(20px, 2.2vw, 26px);
+      font-style: italic;
+      color: var(--cream);
+      font-weight: 400;
+    }
+
+    .sinopsis-text p.question {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(18px, 2vw, 24px);
+      font-style: italic;
+      color: var(--green-pale);
+      border-left: 2px solid var(--green-tired);
+      padding-left: 24px;
+      margin-top: 40px;
+    }
+
+    /* GENRE */
+    .genre-block {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .genre-main {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 3.5vw, 48px);
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--white-soft);
+      letter-spacing: -1px;
+    }
+
+    .genre-main span {
+      display: block;
+      color: var(--green-pale);
+      font-style: italic;
+    }
+
+    .genre-desc {
+      font-size: 18px;
+      color: var(--text-main);
+      line-height: 1.8;
+      font-style: italic;
+      padding-top: 8px;
+    }
+
+    /* KARAKTER */
+    .karakter-block {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .karakter-label-block {
+      position: sticky;
+      top: 120px;
+    }
+
+    .karakter-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(24px, 3vw, 40px);
+      font-weight: 700;
+      color: var(--white-soft);
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .karakter-role {
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--green-tired);
+    }
+
+    .karakter-ornament {
+      width: 40px;
+      height: 2px;
+      background: var(--green-tired);
+      margin-top: 24px;
+    }
+
+    .karakter-text p {
+      font-size: clamp(16px, 1.6vw, 19px);
+      line-height: 1.9;
+      color: var(--text-main);
+      margin-bottom: 24px;
+    }
+
+    .karakter-text p.highlight {
+      font-style: italic;
+      color: var(--cream-dim);
+      font-size: clamp(17px, 1.8vw, 21px);
+    }
+
+    .karakter-quote {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(18px, 2vw, 24px);
+      font-style: italic;
+      color: var(--green-pale);
+      border-left: 2px solid var(--green-tired);
+      padding: 16px 24px;
+      margin-top: 32px;
+      line-height: 1.6;
+    }
+
+    /* TIGA BABAK */
+    .babak-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .babak-item {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 60px;
+      padding: 60px 0;
+      border-bottom: 1px solid rgba(74, 103, 65, 0.15);
+      align-items: start;
+    }
+
+    .babak-item:last-child {
+      border-bottom: none;
+    }
+
+    .babak-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 80px;
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(74, 103, 65, 0.3);
+      line-height: 1;
+      letter-spacing: -4px;
+    }
+
+    .babak-label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--green-tired);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .babak-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(22px, 2.5vw, 32px);
+      font-weight: 700;
+      color: var(--white-soft);
+      margin-bottom: 20px;
+      line-height: 1.2;
+    }
+
+    .babak-desc {
+      font-size: clamp(16px, 1.6vw, 19px);
+      line-height: 1.9;
+      color: var(--text-main);
+    }
+
+    .babak-desc em {
+      font-style: italic;
+      color: var(--cream-dim);
+    }
+
+    /* PENDEKATAN SUTRADARA */
+    .teknik-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 16px;
+    }
+
+    .teknik-item {
+      background: rgba(74, 103, 65, 0.06);
+      padding: 40px 32px;
+      border-top: 1px solid rgba(74, 103, 65, 0.2);
+    }
+
+    .teknik-num {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--green-tired);
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .teknik-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--white-soft);
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .teknik-sub {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--brown-light);
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .teknik-desc {
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--text-main);
+    }
+
+    /* REFERENSI RASA */
+    .referensi-block {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 2px;
+    }
+
+    .ref-item {
+      padding: 48px 40px;
+      background: rgba(74, 103, 65, 0.04);
+      border-top: 1px solid rgba(74, 103, 65, 0.15);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ref-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 2px;
+      height: 0;
+      background: var(--green-tired);
+      transition: height 0.6s ease;
+    }
+
+    .ref-item:hover::before {
+      height: 100%;
+    }
+
+    .ref-category {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--green-tired);
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .ref-names {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(18px, 2vw, 24px);
+      font-weight: 700;
+      color: var(--white-soft);
+      line-height: 1.4;
+      margin-bottom: 16px;
+    }
+
+    .ref-note {
+      font-size: 14px;
+      font-style: italic;
+      color: var(--text-dim);
+      line-height: 1.7;
+    }
+
+    /* TONE */
+    .tone-block {
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 100px 10vw;
+    }
+
+    .tone-quote {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(24px, 3vw, 42px);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--cream);
+      line-height: 1.5;
+      margin-bottom: 32px;
+    }
+
+    .tone-attr {
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--green-tired);
+    }
+
+    /* CLOSING */
+    .closing {
+      min-height: 60vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 120px 10vw;
+      position: relative;
+    }
+
+    .closing::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(74, 103, 65, 0.06) 0%, transparent 70%);
+    }
+
+    .closing-label {
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--green-tired);
+      margin-bottom: 32px;
+    }
+
+    .closing-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 5vw, 72px);
+      font-weight: 900;
+      font-style: italic;
+      color: var(--white-soft);
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+      line-height: 1;
+    }
+
+    .closing-sub {
+      font-size: clamp(16px, 1.8vw, 20px);
+      color: var(--text-dim);
+      font-style: italic;
+      margin-bottom: 80px;
+      max-width: 480px;
+      line-height: 1.7;
+    }
+
+    .credits {
+      display: flex;
+      gap: 80px;
+      justify-content: center;
+    }
+
+    .credit-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .credit-role {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .credit-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--cream-dim);
+    }
+
+    .donor-line {
+      margin-top: 80px;
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--text-faint);
+      text-transform: uppercase;
+    }
+
+    /* NINE SITES */
+    .sites-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 16px;
+    }
+
+    .site-item {
+      padding: 32px 28px;
+      background: rgba(74, 103, 65, 0.04);
+      border-top: 1px solid rgba(74, 103, 65, 0.12);
+      transition: background 0.3s ease;
+    }
+
+    .site-item:hover {
+      background: rgba(74, 103, 65, 0.1);
+    }
+
+    .site-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--white-soft);
+      margin-bottom: 8px;
+    }
+
+    .site-conflict {
+      font-size: 14px;
+      color: var(--text-dim);
+      font-style: italic;
+      line-height: 1.6;
+    }
+
+    .site-num {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--green-tired);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    /* HORIZONTAL LINE */
+    .h-line {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(74, 103, 65, 0.3), transparent);
+      margin: 0;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      section { padding: 80px 6vw; }
+      .hero { padding: 0 6vw; }
+      .genre-block { grid-template-columns: 1fr; gap: 40px; }
+      .fondasi-block { grid-template-columns: 1fr; gap: 40px; }
+      .karakter-block { grid-template-columns: 1fr; gap: 32px; }
+      .babak-item { grid-template-columns: 80px 1fr; gap: 24px; }
+      .babak-num { font-size: 48px; }
+      .teknik-grid { grid-template-columns: 1fr; }
+      .referensi-block { grid-template-columns: 1fr; }
+      .sites-grid { grid-template-columns: 1fr 1fr; }
+      .credits { gap: 32px; flex-wrap: wrap; }
+      .hero-meta { gap: 24px; flex-wrap: wrap; }
+      .divider { margin: 0 6vw; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg-text">Rimba</div>
+    <span class="hero-label">Director's Treatment — Film Dokumenter Pendek</span>
+    <h1 class="hero-title"><em>Secukupnya</em></h1>
+    <p class="hero-subtitle">Di posisi terjepit seperti ini — masihkah hutan akan menghidupi, walau sulit?</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Genre</span>
+        <span class="hero-meta-value">Poetic Documentary</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Durasi</span>
+        <span class="hero-meta-value">Maks. 20 Menit</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Lokasi</span>
+        <span class="hero-meta-value">Kalimantan Selatan</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Format</span>
+        <span class="hero-meta-value">Film Pendek / Serial</span>
+      </div>
+    </div>
+    <div class="scroll-hint">
+      <div class="scroll-line"></div>
+      Gulir untuk membaca
+    </div>
+  </section>
+
+  <div class="h-line"></div>
+
+  <!-- IDE & PREMIS -->
+  <section>
+    <span class="section-number reveal">01 — Fondasi</span>
+    <h2 class="section-title reveal">Ide <em>&amp;</em> Premis</h2>
+    <div class="fondasi-block">
+      <div class="fondasi-item reveal">
+        <span class="fondasi-label">Ide</span>
+        <p class="fondasi-text">Menampilkan usaha dari sembilan KPH untuk menjalankan kegiatan di kawasan hutan tanpa menimbulkan emisi berlebih.</p>
+      </div>
+      <div class="fondasi-item reveal">
+        <span class="fondasi-label">Premis</span>
+        <p class="fondasi-text fondasi-text-lead">Sembilan lokasi. Sembilan komunitas. Sembilan cara berbeda untuk menjawab pertanyaan yang sama tuanya dengan peradaban manusia — bagaimana hidup dengan baik tanpa menghancurkan apa yang menghidupinya.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="h-line"></div>
+
+  <!-- SINOPSIS -->
+  <section>
+    <span class="section-number reveal">02 — Sinopsis</span>
+    <h2 class="section-title reveal">Tentang <em>mencari</em><br>jalan keluar sempit</h2>
+    <div class="sinopsis-text">
+      <p class="lead reveal">Hutan Kalimantan, terdengar megah, terdengar mewah. Tapi di ujung selatan — Kalimantan Selatan — hutan, adalah satu kata yang berat.</p>
+      <p class="reveal">Terhimpit dua hal yang sama pentingnya — bertahan hari ini, atau menjaga sesuatu untuk esok hari. Tidak ada yang mengajarkan cara memilih. Yang ada hanya tanah yang makin sempit, hutan yang makin jauh, dan hidup yang harus tetap berjalan.</p>
+      <p class="reveal">Hutan yang menyusut kerut. Banjir yang selalu datang menyambangi. Kebakaran hutan dan lahan yang hampir pasti. Ladang yang tergerus sawit dan tambang. Bala tentara bangkui, monyet, warik yang menyerbu tanaman. Gagal panen yang selalu terbayang.</p>
+      <p class="reveal">Di pegunungan Balangan, ada orang-orang yang masih mau bertanya sebelum mengambil. Di delapan sudut Kalimantan Selatan yang lain, orang-orang juga sedang mencari celah sempit itu. Dengan tangan kotor, kaki lelah, dan keyakinan yang kadang goyah.</p>
+      <p class="question reveal">"Di posisi terjepit seperti ini — masihkah hutan akan menghidupi, walau sulit?"</p>
+    </div>
+  </section>
+
+  <div class="h-line"></div>
+
+  <!-- GENRE & TONE -->
+  <section>
+    <span class="section-number reveal">03 — Genre & Tone</span>
+    <div class="genre-block">
+      <div>
+        <div class="genre-main reveal">
+          Poetic<br>
+          <span>Documentary</span>
+        </div>
+      </div>
+      <div>
+        <p class="genre-desc reveal">Melancholic. Honest. Unresolved.</p>
+        <br>
+        <p class="genre-desc reveal" style="font-style:normal; font-size:17px; color: var(--text-main);">Bukan film yang merayakan keberhasilan. Bukan film yang meratapi kegagalan. Film yang berdiri di tengah keduanya — dan menunjukkan bahwa di antara dua hal itu, masih ada ruang untuk bergerak.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="h-line"></div>
+
+  <!-- KARAKTER UTAMA -->
+  <section>
+    <span class="section-number reveal">04 — Karakter Utama</span>
+    <h2 class="section-title reveal">Jantung <em>cerita</em></h2>
+    <div class="karakter-block">
+      <div class="karakter-label-block reveal">
+        <div class="karakter-name">Gadis Dayak Meratus</div>
+        <div class="karakter-role">Narator & Jantung Film</div>
+        <div class="karakter-ornament"></div>
+      </div>
+      <div class="karakter-text">
+        <p class="highlight reveal">Seorang perempuan muda Dayak Meratus. Mahasiswi di Banjarbaru. Tumbuh di antara dua dunia yang tidak pernah benar-benar bisa didamaikan.</p>
+        <p class="reveal">Di luar sana sedang ramai. Pesta Babi, Save Meratus, Bara di Bongkahan Batu — semua orang bicara tentang hutannya, tentang adatnya, tentang identitasnya. Tapi tidak ada yang bertanya padanya. Dia mendengar semuanya dari kejauhan — kalut, galau, di antara gegap gempita yang tidak selalu terasa miliknya.</p>
+        <p class="reveal">Dia bukan aktivis. Bukan akademisi. Bukan juru bicara adatnya. Dia hanya seseorang yang tahu bahwa hutan itu nyata — bukan karena membaca laporan, tapi karena tumbuh di dalamnya.</p>
+        <div class="karakter-quote reveal">"Karena rimba raya indah permai dan mulia."<br><small style="font-size:13px; letter-spacing:2px; text-transform:uppercase; color:var(--text-dim);">— Kalimat terakhir film, tanpa suara</small></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="h-line"></div>
+
+  <!-- TIGA BABAK -->
+  <section>
+    <span class="section-number reveal">05 — Struktur</span>
+    <h2 class="section-title reveal">Peta <em>tiga babak</em></h2>
+    <div class="babak-list">
+
+      <div class="babak-item reveal">
+        <div class="babak-num">I</div>
+        <div>
+          <span class="babak-label">Babak Pertama — Pendahuluan</span>
+          <div class="babak-title">Balangan — Di sini semuanya dimulai</div>
+          <p class="babak-desc">Aruh adat Dayak Deah berlangsung tapi tidak selesai. Kamera berhenti sebelum prosesi tuntas. Gadis Dayak Meratus hadir — suaranya mulai terdengar. Film bergerak meninggalkan Balangan dengan satu pertanyaan yang menggantung.</p>
+        </div>
+      </div>
+
+      <div class="babak-item reveal">
+        <div class="babak-num">II</div>
+        <div>
+          <span class="babak-label">Babak Kedua — Pertengahan</span>
+          <div class="babak-title">Delapan Wajah — Satu pertanyaan yang sama</div>
+          <p class="babak-desc">Film berkeliling ke delapan lokasi lain. Masing-masing membawa konflik yang berbeda — dari yang paling personal menuju yang paling sistemik. <em>Cantung, Sengayam, Tabalong, Kayu Tangi, Tanah Laut, Pulau Laut Sebuku, Kusan, Hulu Sungai.</em></p>
+        </div>
+      </div>
+
+      <div class="babak-item reveal">
+        <div class="babak-num">III</div>
+        <div>
+          <span class="babak-label">Babak Ketiga — Penutup</span>
+          <div class="babak-title">Balangan — Film pulang ke tempat ia dimulai</div>
+          <p class="babak-desc">Malam hari. Aruh adat sudah selesai. Gadis Dayak duduk berdampingan dengan seorang petugas yang menyerahkan bibit. Tidak ada dialog. Hanya dua tangan, satu malam, dan sesuatu yang berpindah. Layar gelap.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="h-line"></div>
+
+  <!-- SEMBILAN LOKASI -->
+  <section>
+    <span class="section-number reveal">06 — Lokasi</span>
+    <h2 class="section-title reveal">Sembilan <em>sekuen</em></h2>
+    <div class="sites-grid">
+      <div class="site-item reveal">
+        <span class="site-num">01</span>
+        <div class="site-name">Balangan</div>
+        <div class="site-conflict">Aruh adat sebagai syarat menanam — protokol leluhur yang lebih tua dari program apapun</div>
+      </div>
+      <div class="site-item reveal">
+        <span class="site-num">02</span>
+        <div class="site-name">Cantung</div>
+        <div class="site-conflict">Menanam di bawah naungan hutan sekunder — kesabaran sebagai metode, bukan kelemahan</div>
+      </div>
+      <div class="site-item reveal">
+        <span class="site-num">03</span>
+        <div class="site-name">Sengayam</div>
+        <div class="site-conflict">Hutan sudah punya durian dan coklat — mendengarkan yang sudah tumbuh lebih dulu</div>
+      </div>
+      <div class="site-item reveal">
+        <span class="site-num">04</span>
+        <div class="site-name">Tabalong</div>
+        <div class="site-conflict">Lereng ekstrem — gravitasi sebagai lawan permanen yang tidak bisa dinegosiasi</div>
+      </div>
+      <div class="site-item reveal">
+        <span class="site-num">05</span>
+        <div class="site-name">Kayu Tangi</div>
+        <div class="site-conflict">Gulma yang bergerak lebih cepat dari program manapun — kewaspadaan tanpa henti</div>
+      </div>
+      <div class="site-item reveal">
+        <span class="site-num">06</span>
+        <div class="site-name">Tanah Laut</div>
+        <div class="site-conflict">Perang dingin dengan bangkui — monyet lapar karena hutannya menyusut, bukan karena nakal</div>
+      </div>
+      <div class="site-item reveal">
+        <span class="site-num">07</span>
+        <div class="site-name">Pulau Laut Sebuku</div>
+        <div class="site-conflict">Pengecualian yang tidak nyaman — lahan yang harus dibersihkan sebelum apapun dimulai</div>
+      </div>
+      <div class="site-item reveal">
+        <span class="site-num">08</span>
+        <div class="site-name">Kusan</div>
+        <div class="site-conflict">Sawit di perbatasan yang tidak berhenti — logika ekonomi kehancuran yang memberi makan keluarga</div>
+      </div>
+      <div class="site-item reveal">
+        <span class="site-num">09</span>
+        <div class="site-name">Hulu Sungai</div>
+        <div class="site-conflict">Dua kosmologi, terlalu banyak program — masih mencari suara mana yang benar-benar milik mereka</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="h-line"></div>
+
+  <!-- PENDEKATAN SUTRADARA -->
+  <section>
+    <span class="section-number reveal">07 — Pendekatan Sutradara</span>
+    <h2 class="section-title reveal">Tiga <em>teknik</em></h2>
+    <div class="teknik-grid">
+      <div class="teknik-item reveal">
+        <span class="teknik-num">Teknik 01</span>
+        <div class="teknik-name">Puitis</div>
+        <span class="teknik-sub">Alur & Naskah</span>
+        <p class="teknik-desc">Landasan bagaimana cerita dibangun dan mengalir. Mengutamakan estetika, ritme, dan asosiasi emosional. Setiap segmen punya bobot emosional sebelum punya bobot informasi.</p>
+      </div>
+      <div class="teknik-item reveal">
+        <span class="teknik-num">Teknik 02</span>
+        <div class="teknik-name">Observasional</div>
+        <span class="teknik-sub">Perekaman di Lapangan</span>
+        <p class="teknik-desc">Kamera sebagai fly on the wall — mengikuti tanpa memimpin. Tidak ada adegan yang direkayasa. Subjek direkam dalam aktivitas nyata mereka sehari-hari.</p>
+      </div>
+      <div class="teknik-item reveal">
+        <span class="teknik-num">Teknik 03</span>
+        <div class="teknik-name">Ekspositoris</div>
+        <span class="teknik-sub">Voice Over</span>
+        <p class="teknik-desc">Hadir hanya melalui voice over. Menemani gambar dari arah yang berbeda, bukan menjelaskannya. Bisikan, bukan ceramah. Pertanyaan, bukan jawaban.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="h-line"></div>
+
+  <!-- REFERENSI RASA -->
+  <section>
+    <span class="section-number reveal">08 — Referensi Rasa</span>
+    <h2 class="section-title reveal">Yang <em>membentuk</em><br>perasaan film ini</h2>
+    <div class="referensi-block">
+      <div class="ref-item reveal">
+        <span class="ref-category">Musik</span>
+        <div class="ref-names">Hindia<br>Secukupnya</div>
+        <p class="ref-note">Bukan soal lisensinya. Tapi register emosinya — melankolis yang tidak menggurui, pertanyaan yang tidak memaksa jawaban.</p>
+      </div>
+      <div class="ref-item reveal">
+        <span class="ref-category">Film Referensi</span>
+        <div class="ref-names">Terrence Malick<br>Chris Marker<br>NKCTHI</div>
+        <p class="ref-note">Narasi puitis di atas gambar yang mengalir. Dokumenter yang terasa seperti surat. Emosi generasi yang tidak perlu diceramahi.</p>
+      </div>
+      <div class="ref-item reveal">
+        <span class="ref-category">Tone Keseluruhan</span>
+        <div class="ref-names">Koyaanisqatsi<br>Baraka</div>
+        <p class="ref-note">Seperti seseorang yang duduk di tepi ladang menjelang sore, lelah, tapi belum pulang — dan esok pagi akan kembali lagi.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="h-line"></div>
+
+  <!-- TONE QUOTE -->
+  <div class="tone-block">
+    <p class="tone-quote reveal">"Tidak tahu ke depan akan seperti apa. Tapi setidaknya kami masih di sini."</p>
+    <span class="tone-attr reveal">Voice Over — Gadis Dayak Meratus, Babak 3</span>
+  </div>
+
+  <div class="h-line"></div>
+
+  <!-- CLOSING -->
+  <section class="closing">
+    <span class="closing-label reveal">Kalimantan Selatan, 2025</span>
+    <div class="closing-title reveal">Secukupnya</div>
+    <p class="closing-sub reveal">Film ini tidak datang dengan solusi. Tidak datang dengan kemenangan. Ia hanya datang dengan kejujuran.</p>
+    <div class="credits reveal">
+      <div class="credit-item">
+        <span class="credit-role">Creative Director & Penulis Naskah</span>
+        <span class="credit-name">Nanang</span>
+      </div>
+      <div class="credit-item">
+        <span class="credit-role">Field Director</span>
+        <span class="credit-name">Adnan</span>
+      </div>
+      <div class="credit-item">
+        <span class="credit-role">Executive Producer</span>
+        <span class="credit-name">Busran</span>
+      </div>
+    </div>
+    <p class="donor-line reveal">Didukung oleh Kingdom of Norway melalui FOLU Net Sink Indonesia</p>
+  </section>
+
+  <script>
+    // Intersection Observer for reveal animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1,
+      rootMargin: '0px 0px -40px 0px'
+    });
+
+    document.querySelectorAll('.reveal').forEach(el => {
+      observer.observe(el);
+    });
+
+    // Stagger siblings
+    document.querySelectorAll('.sites-grid, .teknik-grid, .referensi-block, .babak-list, .credits').forEach(container => {
+      const children = container.querySelectorAll('.reveal');
+      children.forEach((child, i) => {
+        child.style.transitionDelay = `${i * 80}ms`;
+      });
+    });
+  </script>
+
+</body>
+</html>
